@@ -1,0 +1,28 @@
+name: paul_business
+description: Application commerciale PAUL BUSINESS - prototype Flutter.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_launcher_icons: ^0.13.1
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/paul_business_banner.jpg
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/paul_business_icon.png"
+  min_sdk_android: 21
