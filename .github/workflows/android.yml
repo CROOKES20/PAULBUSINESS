@@ -1,9 +1,7 @@
 name: Build PAUL BUSINESS APK
-
 on:
   push:
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,6 +10,56 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      - name: Create project structure
+        run: |
+          flutter create --project-name paulbusiness --org com.paulbusiness temp_app
+          cp -r temp_app/android .
+          cp -r temp_app/lib .
+          cp temp_app/pubspec.yaml .
+          mkdir -p assets
+      - name: Write PAUL BUSINESS app
+        run: |
+          cat > lib/main.dart << 'DART'
+          import 'package:flutter/material.dart';
+          void main() => runApp(const MyApp());
+          class MyApp extends StatelessWidget {
+            const MyApp({super.key});
+            @override
+            Widget build(BuildContext context) {
+              return MaterialApp(
+                debugShowCheckedModeBanner: false,
+                title: 'PAUL BUSINESS',
+                theme: ThemeData(primarySwatch: Colors.green),
+                home: const HomePage(),
+              );
+            }
+          }
+          class HomePage extends StatelessWidget {
+            const HomePage({super.key});
+            @override
+            Widget build(BuildContext context) {
+              final produits = ['Habits', 'Chaussures', 'Téléphones', 'Sacs', 'Montres', 'Parfums'];
+              return Scaffold(
+                appBar: AppBar(title: const Text('PAUL BUSINESS')),
+                body: GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12),
+                  itemCount: produits.length,
+                  itemBuilder: (context, i) => Card(
+                    child: InkWell(
+                      onTap: () => showDialog(context: context, builder: (_) => AlertDialog(
+                        title: Text(produits[i]),
+                        content: const Text('Prix : Cliquez pour commander\nPaiement : Vodacom, Airtel, Orange Money'),
+                        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))],
+                      )),
+                      child: Center(child: Text(produits[i], style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
+                    ),
+                  ),
+                ),
+              );
+            }
+          }
+          DART
       - run: flutter pub get
       - name: Build APK
         run: flutter build apk --release
